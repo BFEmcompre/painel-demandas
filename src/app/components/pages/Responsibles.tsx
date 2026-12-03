@@ -96,7 +96,7 @@ const { data: tasks, error: tasksError } = await supabase
         <Button
           type="button"
           onClick={loadResponsibles}
-          className="rounded-2xl border border-[#1c3a5e] bg-[#0d1830] text-white hover:bg-[#12233d]"
+          className="rounded-2xl border border-[#e2dfd8] bg-white text-[#1f1d1a] hover:bg-[#f1efea]"
         >
           Atualizar lista
         </Button>
@@ -202,7 +202,7 @@ const { data: tasks, error: tasksError } = await supabase
 
                   <button className="
                     p-2
-                    hover:bg-[#141f17]
+                    hover:bg-gray-100
                     rounded-2xl
                     transition-colors
                   ">
@@ -254,7 +254,7 @@ const { data: tasks, error: tasksError } = await supabase
                     <div className="
                       text-center
                       p-3
-                      bg-[#102816]
+                      bg-green-50 border border-green-100
                       rounded-3xl
                     ">
 

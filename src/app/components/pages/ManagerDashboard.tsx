@@ -17,6 +17,12 @@ import {
 
 import { supabase } from '../../lib/supabase';
 import {
+  TaskBoard,
+  TaskViewToggle,
+  useTaskView,
+  type BoardColumn,
+} from '../TaskBoard';
+import {
   PRIORITY_LEVELS,
   priorityLabel,
   priorityBadgeClass,
@@ -88,7 +94,8 @@ export function ManagerDashboard() {
     const { data: tasksData } =
       await supabase
         .from('tasks')
-        .select('*');
+        .select('*')
+        .order('date', { ascending: false });
 
     const { data: respData } =
       await supabase
@@ -129,6 +136,21 @@ export function ManagerDashboard() {
       return;
     }
     loadData();
+  }
+
+  const [activatingAll, setActivatingAll] = useState(false);
+  const [view, setView] = useTaskView();
+
+  async function activateAllStandby() {
+    if (!standbyTasks.length) return;
+    if (!confirm(`Ativar todas as ${standbyTasks.length} demandas em standby agora?`)) return;
+    setActivatingAll(true);
+    for (const task of standbyTasks) {
+      const { error } = await supabase.rpc('activate_task', { p_task_id: task.id });
+      if (error) alert(`Erro ao ativar "${task.title}": ${error.message}`);
+    }
+    setActivatingAll(false);
+    await loadData();
   }
 
   const completedCount =
@@ -189,29 +211,66 @@ export function ManagerDashboard() {
     switch (status) {
       case 'completed':
         return `
-          bg-green-500/10
-          text-green-400
+          bg-green-50
+          text-green-700
           border
-          border-green-500/20
+          border-green-200
         `;
 
       case 'overdue':
         return `
-          bg-red-500/10
-          text-red-400
+          bg-red-50
+          text-red-700
           border
-          border-red-500/20
+          border-red-200
         `;
 
       default:
         return `
-          bg-yellow-500/10
-          text-yellow-300
+          bg-amber-50
+          text-amber-700
           border
-          border-yellow-500/20
+          border-amber-200
         `;
     }
   };
+
+  // Quadro (kanban): mesmas regras de filtro da lista; a coluna de concluídas
+  // mostra o que foi entregue hoje.
+  const matchesBoardFilters = (task: Task) =>
+    (task.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      task.description.toLowerCase().includes(searchQuery.toLowerCase())) &&
+    (responsibleFilter === 'all' || task.responsible_id === responsibleFilter) &&
+    (priorityFilter === 'all' || String(normalizePriority(task.priority)) === priorityFilter);
+
+  const doneTodayFiltered = tasks.filter(
+    (t: any) =>
+      t.date === today &&
+      t.status === 'completed' &&
+      t.is_recurring !== true &&
+      matchesBoardFilters(t)
+  );
+
+  const boardColumns: BoardColumn[] = [
+    {
+      key: 'overdue',
+      label: 'Atrasadas',
+      tasks: filteredTasks.filter((t) => t.status === 'overdue'),
+      emptyText: 'Nenhuma atrasada. Bom trabalho!',
+    },
+    {
+      key: 'pending',
+      label: 'Pendentes',
+      tasks: filteredTasks.filter((t) => t.status === 'pending'),
+      emptyText: 'Nada pendente agora.',
+    },
+    {
+      key: 'completed',
+      label: 'Concluídas hoje',
+      tasks: statusFilter === 'all' || statusFilter === 'completed' ? doneTodayFiltered : [],
+      emptyText: 'Ainda nada concluído hoje.',
+    },
+  ];
 
   const getStatusText = (
     status: string
@@ -281,16 +340,26 @@ export function ManagerDashboard() {
 
       {standbyTasks.length > 0 && (
         <Card className="p-5 bg-gradient-to-br from-amber-50 to-amber-100/40 border border-amber-200 dark:from-[#181405] dark:to-[#14110a] dark:border-[#3A2E0A] rounded-2xl">
-          <div className="flex items-center gap-2 mb-3">
-            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 text-sm">
-              ⏸
-            </span>
-            <p className="text-sm font-semibold text-gray-900 dark:text-white">
-              Demandas em standby
-              <span className="ml-2 font-normal text-gray-500 dark:text-[#A1A1A1]">
-                ({standbyTasks.length}) — pausadas, não contam atraso até você ativar
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div className="flex items-center gap-2">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 text-sm">
+                ⏸
               </span>
-            </p>
+              <p className="text-sm font-semibold text-gray-900 dark:text-white">
+                Demandas em standby
+                <span className="ml-2 font-normal text-gray-500 dark:text-[#A1A1A1]">
+                  ({standbyTasks.length}) — pausadas, não contam atraso até você ativar
+                </span>
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={activateAllStandby}
+              disabled={activatingAll}
+              className="rounded-full bg-amber-500 px-3 py-1.5 text-xs font-bold text-white hover:bg-amber-600 transition-colors disabled:opacity-50"
+            >
+              {activatingAll ? 'Ativando...' : 'Ativar todas'}
+            </button>
           </div>
 
           <div className="flex flex-wrap gap-2">
@@ -496,6 +565,18 @@ export function ManagerDashboard() {
         dark:border-[#1F1F1F]
       ">
 
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-semibold">Demandas do dia</h2>
+            <p className="text-sm text-gray-500">
+              {view === 'board'
+                ? 'Quadro por situação — clique num cartão para abrir.'
+                : 'Lista ordenada por prioridade e horário limite.'}
+            </p>
+          </div>
+          <TaskViewToggle view={view} onChange={setView} />
+        </div>
+
         {/* FILTROS */}
 
         <div className="
@@ -664,6 +745,12 @@ export function ManagerDashboard() {
 
         {/* TAREFAS */}
 
+        {view === 'board' ? (
+          <TaskBoard
+            columns={boardColumns}
+            onOpen={(task) => navigate(`/tarefa/${task.id}`)}
+          />
+        ) : (
         <div className="space-y-3">
 
           {filteredTasks.length === 0 ? (
@@ -797,6 +884,7 @@ export function ManagerDashboard() {
           )}
 
         </div>
+        )}
       </Card>
     </div>
   );

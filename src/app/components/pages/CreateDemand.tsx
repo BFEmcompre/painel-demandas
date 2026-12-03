@@ -16,6 +16,7 @@ import {
 import { Plus, Trash2, ArrowLeft } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '../../lib/supabase';
+import { CustomTimesEditor } from '../CustomTimesEditor';
 import {
   PRIORITY_LEVELS,
   DEFAULT_PRIORITY,
@@ -28,7 +29,7 @@ type Responsible = {
   name: string;
 };
 
-type CheckMode = 'simple' | 'shift' | 'weekly' | 'biweekly' | 'monthly' | 'interval';
+type CheckMode = 'simple' | 'shift' | 'weekly' | 'biweekly' | 'monthly' | 'interval' | 'times';
 
 type ChecklistDraftItem = {
   text: string;
@@ -41,6 +42,7 @@ type ChecklistDraftItem = {
   intervalHours: number;
   intervalWindowStart: string;
   intervalWindowEnd: string;
+  customTimes: string[];
 };
 
 function computePeriodKey(mode: 'weekly' | 'biweekly', date: Date) {
@@ -85,6 +87,20 @@ function computeNextEffectiveDate(): string {
   return `${y}-${m}-${d}`;
 }
 
+// Próximo dia útil depois de hoje (sexta e fim de semana caem na segunda).
+function computeNextBusinessDate(): string {
+  const brazilNow = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Sao_Paulo' }));
+  const target = new Date(brazilNow.getFullYear(), brazilNow.getMonth(), brazilNow.getDate() + 1);
+  const dow = target.getDay();
+  if (dow === 6) target.setDate(target.getDate() + 2);
+  else if (dow === 0) target.setDate(target.getDate() + 1);
+
+  const y = target.getFullYear();
+  const m = String(target.getMonth() + 1).padStart(2, '0');
+  const d = String(target.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
 const emptyChecklistDraftItem: ChecklistDraftItem = {
   text: '',
   checkMode: 'simple',
@@ -96,6 +112,7 @@ const emptyChecklistDraftItem: ChecklistDraftItem = {
   intervalHours: 2,
   intervalWindowStart: '08:00',
   intervalWindowEnd: '18:00',
+  customTimes: [],
 };
 
 export function CreateDemand() {
@@ -114,11 +131,21 @@ export function CreateDemand() {
   const [deadline, setDeadline] = useState('17:00');
   const [isRecurring, setIsRecurring] = useState(false);
   const [recurringIntervalDays, setRecurringIntervalDays] = useState(1);
+  // Padrão: segue a regra do horário comercial (depois das 18h / fim de
+  // semana começa no próximo dia útil), mas o gestor pode trocar.
+  const [startImmediately, setStartImmediately] = useState(() => computeNextEffectiveDate() === todayBrazil);
+  const nextBusinessDate = computeNextBusinessDate();
+  const nowHHMM = new Date().toLocaleTimeString('pt-BR', {
+    timeZone: 'America/Sao_Paulo',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  });
   const [checklistItems, setChecklistItems] = useState<ChecklistDraftItem[]>([
     { ...emptyChecklistDraftItem },
   ]);
   const [isStandby, setIsStandby] = useState(false);
-  const [requiresPhoto, setRequiresPhoto] = useState(true);
+  const [requiresPhoto, setRequiresPhoto] = useState(false);
   const [priority, setPriority] = useState<PriorityLevel>(DEFAULT_PRIORITY);
 
   useEffect(() => {
@@ -162,6 +189,30 @@ export function CreateDemand() {
     setChecklistItems(newItems);
   };
 
+  // Copia o tipo de checagem e toda a configuração dele (horários, turnos,
+  // dia do mês, intervalo...) do item escolhido pra todos os outros — o texto
+  // de cada item é preservado.
+  function applyRuleToAll(sourceIndex: number) {
+    setChecklistItems((current) => {
+      const source = current[sourceIndex];
+      if (!source) return current;
+      return current.map((item) => ({
+        ...item,
+        checkMode: source.checkMode,
+        requiresMorning: source.requiresMorning,
+        morningCutoff: source.morningCutoff,
+        requiresAfternoon: source.requiresAfternoon,
+        afternoonCutoff: source.afternoonCutoff,
+        monthlyDay: source.monthlyDay,
+        intervalHours: source.intervalHours,
+        intervalWindowStart: source.intervalWindowStart,
+        intervalWindowEnd: source.intervalWindowEnd,
+        customTimes: [...source.customTimes],
+      }));
+    });
+    toast.success('Regra aplicada a todos os itens do checklist.');
+  }
+
   function patchChecklistItem(index: number, patch: Partial<ChecklistDraftItem>) {
     setChecklistItems((current) => {
       const next = [...current];
@@ -173,7 +224,7 @@ export function CreateDemand() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!title || !description || selectedResponsibles.length === 0 || !deadline) {
+    if (!title || selectedResponsibles.length === 0 || !deadline) {
       toast.error('Preencha todos os campos obrigatórios');
       return;
     }
@@ -186,7 +237,15 @@ export function CreateDemand() {
       return;
     }
 
-    const taskDate = isRecurring ? computeNextEffectiveDate() : date;
+    const invalidTimesItem = checklistItems.some(
+      (item) => item.text.trim() && item.checkMode === 'times' && item.customTimes.length === 0
+    );
+    if (invalidTimesItem) {
+      toast.error('Adicione ao menos um horário nos itens do tipo "Horários fixos".');
+      return;
+    }
+
+    const taskDate = isRecurring ? (startImmediately ? todayBrazil : nextBusinessDate) : date;
     const deadlineFull = `${taskDate}T${deadline}`;
 
     const responsibleNames = responsibles
@@ -233,8 +292,16 @@ export function CreateDemand() {
       .from('task_responsibles')
       .insert(taskResponsibles);
 
+    // Se algo falhar daqui pra frente, desfaz a demanda pra não sobrar uma
+    // demanda pela metade (sem responsável ou sem checklist).
+    const rollbackTask = async () => {
+      await supabase.from('task_responsibles').delete().eq('task_id', task.id);
+      await supabase.from('tasks').delete().eq('id', task.id);
+    };
+
     if (responsibleError) {
-      toast.error('Erro ao salvar responsáveis da demanda');
+      await rollbackTask();
+      toast.error(`Erro ao salvar responsáveis da demanda: ${responsibleError.message}`);
       return;
     }
 
@@ -252,6 +319,7 @@ export function CreateDemand() {
         interval_hours: item.checkMode === 'interval' ? item.intervalHours : null,
         interval_window_start: item.checkMode === 'interval' ? item.intervalWindowStart : '08:00',
         interval_window_end: item.checkMode === 'interval' ? item.intervalWindowEnd : '18:00',
+        ...(item.checkMode === 'times' ? { custom_times: item.customTimes } : {}),
         period_key:
           item.checkMode === 'weekly' || item.checkMode === 'biweekly'
             ? computePeriodKey(item.checkMode, new Date(`${taskDate}T12:00:00`))
@@ -264,9 +332,14 @@ export function CreateDemand() {
         .insert(checklist);
 
       if (checklistError) {
-        toast.error('Erro ao salvar checklist');
+        await rollbackTask();
+        toast.error(`Erro ao salvar checklist (a demanda não foi criada): ${checklistError.message}`);
         return;
       }
+    }
+
+    if (isRecurring && !isStandby) {
+      await supabase.rpc('generate_recurring_task_occurrences');
     }
 
     toast.success('Demanda criada com sucesso!');
@@ -330,13 +403,12 @@ export function CreateDemand() {
 
           <div className="space-y-2">
             <Label className="text-gray-900 dark:text-white">
-              Descrição *
+              Descrição
             </Label>
 
             <Textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              required
               className="
                 bg-white
                 dark:bg-[#181818]
@@ -490,6 +562,39 @@ export function CreateDemand() {
                       className="w-20 bg-white dark:bg-[#181818] border-gray-300 dark:border-[#2A2A2A] text-gray-900 dark:text-white"
                     />
                     <span className="text-sm text-gray-700 dark:text-[#A1A1A1]">dia(s)</span>
+                  </div>
+
+                  <div className="pt-2">
+                    <p className="mb-1.5 text-xs font-bold text-gray-700 dark:text-[#A1A1A1]">
+                      Quando começa a aparecer pro responsável?
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {[
+                        { label: 'Imediatamente (hoje)', value: true },
+                        {
+                          label: `Só no próximo dia útil (${nextBusinessDate.split('-').reverse().slice(0, 2).join('/')})`,
+                          value: false,
+                        },
+                      ].map((option) => (
+                        <button
+                          key={String(option.value)}
+                          type="button"
+                          onClick={() => setStartImmediately(option.value)}
+                          className={`rounded-full border px-3 py-1.5 text-xs font-bold transition-colors ${
+                            startImmediately === option.value
+                              ? 'border-blue-600 bg-blue-600 text-white'
+                              : 'border-gray-300 bg-white text-gray-700 dark:border-[#2A2A2A] dark:bg-[#181818] dark:text-[#A1A1A1]'
+                          }`}
+                        >
+                          {option.label}
+                        </button>
+                      ))}
+                    </div>
+                    {startImmediately && deadline <= nowHHMM && (
+                      <p className="mt-1.5 text-xs text-amber-600 dark:text-amber-400">
+                        O prazo de hoje ({deadline}) já passou — começando agora, a demanda de hoje nasce atrasada.
+                      </p>
+                    )}
                   </div>
                 </div>
               )}
@@ -671,8 +776,19 @@ export function CreateDemand() {
                       <SelectItem value="biweekly">Quinzenal (1ª e 2ª metade do mês)</SelectItem>
                       <SelectItem value="monthly">Mensal (um dia do mês)</SelectItem>
                       <SelectItem value="interval">Contínuo (a cada X horas)</SelectItem>
+                      <SelectItem value="times">Horários fixos (lembretes)</SelectItem>
                     </SelectContent>
                   </Select>
+
+                  {checklistItems.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => applyRuleToAll(index)}
+                      className="h-8 rounded-md border border-blue-400/40 bg-blue-500/10 px-3 text-xs font-bold text-blue-600 transition-colors hover:bg-blue-500/20 dark:text-blue-300"
+                    >
+                      Aplicar esta regra a todos os itens
+                    </button>
+                  )}
                 </div>
 
                 {item.checkMode === 'shift' && (
@@ -738,6 +854,15 @@ export function CreateDemand() {
                   </div>
                 )}
 
+                {item.checkMode === 'times' && (
+                  <div className="pl-1">
+                    <CustomTimesEditor
+                      times={item.customTimes}
+                      onChange={(next) => patchChecklistItem(index, { customTimes: next })}
+                    />
+                  </div>
+                )}
+
                 {item.checkMode === 'interval' && (
                   <div className="flex flex-wrap items-center gap-2 pl-1 text-xs text-gray-600 dark:text-[#A1A1A1]">
                     <span>Precisa marcar a cada</span>
@@ -782,7 +907,7 @@ export function CreateDemand() {
               type="button"
               variant="outline"
               onClick={() => navigate('/')}
-              className="rounded-2xl border-[#1c3a5e] bg-[#0d1830] text-white hover:bg-[#12233d]"
+              className="rounded-2xl border-[#e2dfd8] bg-white text-[#1f1d1a] hover:bg-[#f1efea]"
             >
               Cancelar
             </Button>

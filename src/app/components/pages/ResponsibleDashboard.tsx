@@ -4,6 +4,7 @@ import { Card } from '../ui/card';
 import { Button } from '../ui/button';
 import { CheckCircle, Clock, AlertCircle, Image } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
+import { TaskBoard, TaskViewToggle, useTaskView, type BoardColumn } from '../TaskBoard';
 import {
   priorityLabel,
   priorityBadgeClass,
@@ -31,6 +32,7 @@ export function ResponsibleDashboard() {
 
   const [tasks, setTasks] = useState<Task[]>([]);
   const [user, setUser] = useState<any>(null);
+  const [view, setView] = useTaskView();
 
   useEffect(() => {
     loadUserAndTasks();
@@ -116,8 +118,23 @@ export function ResponsibleDashboard() {
     }
   };
 
+  const boardColumns: BoardColumn[] = [
+    {
+      key: 'overdue',
+      label: 'Atrasadas',
+      tasks: tasks.filter((t) => t.status === 'overdue'),
+      emptyText: 'Nenhuma atrasada. Bom trabalho!',
+    },
+    {
+      key: 'pending',
+      label: 'Pendentes',
+      tasks: tasks.filter((t) => t.status === 'pending'),
+      emptyText: 'Nada pendente agora.',
+    },
+  ];
+
   return (
-    <div className="space-y-6 min-h-screen bg-white text-gray-900 dark:bg-[#0B0B0B] dark:text-white p-6">
+    <div className="space-y-6 text-gray-900 dark:text-white">
       <div>
         <h1 className="text-3xl font-semibold text-gray-900 dark:text-white">
           Olá, {user?.name}
@@ -152,21 +169,33 @@ export function ResponsibleDashboard() {
       </div>
 
       <div>
-        <h2 className="text-xl font-semibold mb-1 text-gray-900 dark:text-white">
-          Minhas Tarefas
-        </h2>
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 className="text-xl font-semibold mb-1 text-gray-900 dark:text-white">
+              Minhas Tarefas
+            </h2>
 
-        {tasks.length > 0 && (
-          <p className="text-sm text-gray-500 dark:text-[#A1A1A1] mb-4">
-            Ordenadas por prioridade — comece pelas do topo.
-          </p>
-        )}
+            {tasks.length > 0 && (
+              <p className="text-sm text-gray-500 dark:text-[#A1A1A1]">
+                {view === 'board'
+                  ? 'Quadro por situação — clique num cartão para abrir.'
+                  : 'Ordenadas por prioridade — comece pelas do topo.'}
+              </p>
+            )}
+          </div>
+          {tasks.length > 0 && <TaskViewToggle view={view} onChange={setView} />}
+        </div>
 
         {tasks.length === 0 ? (
           <Card className="p-12 text-center bg-white dark:bg-[#121212] border border-gray-200 dark:border-[#1F1F1F]">
             <CheckCircle className="w-12 h-12 mx-auto mb-3 text-green-500 dark:text-green-400" />
             <p className="text-gray-600 dark:text-[#A1A1A1]">Nenhuma tarefa para hoje</p>
           </Card>
+        ) : view === 'board' ? (
+          <TaskBoard
+            columns={boardColumns}
+            onOpen={(task) => navigate(`/tarefa/${task.id}`)}
+          />
         ) : (
           tasks.map((task) => (
             <Card

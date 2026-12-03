@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router';
 import {
   BarChart3,
   CheckSquare,
+  FileUp,
   History,
   Home,
   LayoutDashboard,
@@ -27,6 +28,7 @@ const managerItems = [
   { icon: History, label: 'Histórico', path: '/historico' },
   { icon: Users, label: 'Responsáveis', path: '/responsaveis' },
   { icon: Repeat2, label: 'Transferir fixas', path: '/transferir-demandas-fixas' },
+  { icon: FileUp, label: 'Importar demandas', path: '/importar-demandas' },
   { icon: BarChart3, label: 'Central de indicadores', path: '/indicadores' },
   { icon: Presentation, label: 'Studio', path: '/indicadores/studio' },
   { icon: Presentation, label: 'Apresentação', path: '/indicadores/apresentacao' },
@@ -104,7 +106,7 @@ export function RadialMenu({ open, onOpenChange }: RadialMenuProps) {
             <span className="flow-radial-number">{index + 1}</span><span className="flow-radial-icon"><Icon className="h-6 w-6" /></span><span className="flow-radial-label">{item.label}</span>
           </button>;
         })}
-        <div className="flow-radial-core"><div className="flow-radial-core-orbit" /><div className="flow-radial-core-logo"><img src="/logo.png" alt="FLOW" className="h-16 w-16 object-contain" /></div><p className="mt-4 text-xs font-semibold uppercase tracking-[0.22em] text-blue-300/70">Navegação</p><p className="mt-1 max-w-[180px] truncate text-center text-sm font-bold text-white">{selectedItem?.label}</p></div>
+        <div className="flow-radial-core"><div className="flow-radial-core-orbit" /><div className="flow-radial-core-logo"><img src="/logo.png" alt="FLOW" className="h-16 w-16 object-contain" /></div><p className="flow-radial-kicker mt-4 text-[10px] font-bold uppercase tracking-[0.2em]">Navegação</p><p className="flow-radial-current mt-1 max-w-[180px] truncate text-center text-sm font-bold">{selectedItem?.label}</p></div>
       </div>
       <div className="flow-radial-help"><span><kbd>1–{items.length}</kbd> selecionar</span><span><kbd>ESC</kbd> fechar</span><span><kbd>Alt + Q</kbd> abrir</span></div>
     </div>

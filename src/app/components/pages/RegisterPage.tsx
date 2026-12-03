@@ -61,12 +61,12 @@ export function RegisterPage() {
         <div className="grid w-full gap-10 lg:grid-cols-[.85fr_1.15fr] lg:items-center">
           <section className="hidden lg:block">
             <p className="flow-kicker">FLOW / NOVO ACESSO</p>
-            <h1 className="mt-5 text-5xl font-black leading-[.96] tracking-[-0.055em] text-[#eaf6ff]">
+            <h1 className="mt-5 text-5xl font-black leading-[.96] tracking-[-0.055em] text-[#1f1d1a]">
               Entre no fluxo.
               <br />
-              <span className="text-[#22d3ee]">Organize o seu dia.</span>
+              <span className="text-[#0f766e]">Organize o seu dia.</span>
             </h1>
-            <p className="mt-5 max-w-md text-base leading-7 text-[#7fa3c4]">
+            <p className="mt-5 max-w-md text-base leading-7 text-[#78726a]">
               Crie seu acesso para acompanhar demandas, avisos do time e recompensas.
             </p>
           </section>
@@ -76,34 +76,34 @@ export function RegisterPage() {
               <div className="flow-login-card-line" />
 
               <div className="mb-8 flex items-center gap-4">
-                <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-[#1c3a5e] bg-[#0d1830] shadow-[0_0_28px_rgba(34,211,238,.25)]">
-                  <CheckSquare className="h-6 w-6 text-[#22d3ee]" />
+                <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-[#e2dfd8] bg-[#ffffff]">
+                  <CheckSquare className="h-6 w-6 text-[#0f766e]" />
                 </div>
                 <div>
                   <p className="flow-kicker">CADASTRO</p>
-                  <h1 className="mt-1 text-2xl font-black text-[#eaf6ff]">Criar conta</h1>
-                  <p className="mt-1 text-sm text-[#7fa3c4]">Cadastre seu acesso ao Flow.</p>
+                  <h1 className="mt-1 text-2xl font-black text-[#1f1d1a]">Criar conta</h1>
+                  <p className="mt-1 text-sm text-[#78726a]">Cadastre seu acesso ao Flow.</p>
                 </div>
               </div>
 
               <form onSubmit={handleRegister} className="space-y-5">
                 <div className="space-y-2">
-                  <Label htmlFor="name" className="text-sm text-[#7fa3c4]">Nome completo</Label>
+                  <Label htmlFor="name" className="text-sm text-[#78726a]">Nome completo</Label>
                   <Input id="name" value={name} onChange={(e) => setName(e.target.value)} required className="flow-input h-12" />
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="username" className="text-sm text-[#7fa3c4]">Usuário</Label>
+                  <Label htmlFor="username" className="text-sm text-[#78726a]">Usuário</Label>
                   <Input id="username" placeholder="ex: joao" value={username} onChange={(e) => setUsername(e.target.value)} required className="flow-input h-12" />
                 </div>
 
                 <div className="grid gap-5 sm:grid-cols-2">
                   <div className="space-y-2">
-                    <Label htmlFor="password" className="text-sm text-[#7fa3c4]">Senha</Label>
+                    <Label htmlFor="password" className="text-sm text-[#78726a]">Senha</Label>
                     <Input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required className="flow-input h-12" />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="confirmPassword" className="text-sm text-[#7fa3c4]">Confirmar senha</Label>
+                    <Label htmlFor="confirmPassword" className="text-sm text-[#78726a]">Confirmar senha</Label>
                     <Input id="confirmPassword" type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required className="flow-input h-12" />
                   </div>
                 </div>

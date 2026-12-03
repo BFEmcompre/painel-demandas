@@ -65,12 +65,12 @@ export function LoginPage() {
       <div className="relative z-10 mx-auto grid min-h-screen w-full max-w-[1320px] items-center gap-12 px-5 py-10 lg:grid-cols-[1.1fr_.9fr] lg:px-10">
         <section className="hidden lg:block">
           <p className="flow-kicker">FLOW / WORKSPACE</p>
-          <h1 className="mt-5 max-w-3xl text-6xl font-black leading-[0.94] tracking-[-0.065em] text-[#eaf6ff] xl:text-7xl">
+          <h1 className="mt-5 max-w-3xl text-6xl font-black leading-[0.94] tracking-[-0.065em] text-[#1f1d1a] xl:text-7xl">
             Seu dia no controle.
             <br />
-            Tudo no <span className="text-[#22d3ee] drop-shadow-[0_0_18px_rgba(34,211,238,0.45)]">Flow.</span>
+            Tudo no <span className="text-[#0f766e]">Flow.</span>
           </h1>
-          <p className="mt-6 max-w-xl text-lg leading-8 text-[#7fa3c4]">
+          <p className="mt-6 max-w-xl text-lg leading-8 text-[#78726a]">
             Acesse suas demandas, acompanhe prazos, veja os avisos do time e participe das recompensas em um só lugar.
           </p>
 
@@ -81,8 +81,8 @@ export function LoginPage() {
               ['03', 'Pontos e recompensas'],
             ].map(([number, label]) => (
               <div key={number} className="flow-login-feature">
-                <span className="text-[10px] font-black tracking-[0.2em] text-[#22d3ee]">{number}</span>
-                <p className="mt-7 text-sm font-bold text-[#eaf6ff]">{label}</p>
+                <span className="text-[10px] font-black tracking-[0.2em] text-[#0f766e]">{number}</span>
+                <p className="mt-7 text-sm font-bold text-[#1f1d1a]">{label}</p>
               </div>
             ))}
           </div>
@@ -102,16 +102,16 @@ export function LoginPage() {
                 </div>
               </div>
 
-              <h2 className="mt-7 text-3xl font-black tracking-[-0.055em] text-[#eaf6ff]">FLOW</h2>
-              <div className="mt-2 flex items-center gap-2 text-xs font-semibold text-[#7fa3c4]">
-                <ShieldCheck className="h-3.5 w-3.5 text-[#22d3ee]" />
+              <h2 className="mt-7 text-3xl font-black tracking-[-0.055em] text-[#1f1d1a]">FLOW</h2>
+              <div className="mt-2 flex items-center gap-2 text-xs font-semibold text-[#78726a]">
+                <ShieldCheck className="h-3.5 w-3.5 text-[#0f766e]" />
                 Acesso ao ambiente operacional
               </div>
             </div>
 
             <form onSubmit={handleLogin} className="mt-8 space-y-5">
               <div className="space-y-2">
-                <Label htmlFor="username" className="text-sm text-[#7fa3c4]">Usuário</Label>
+                <Label htmlFor="username" className="text-sm text-[#78726a]">Usuário</Label>
                 <Input
                   id="username"
                   placeholder="ex: joao"
@@ -124,7 +124,7 @@ export function LoginPage() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="password" className="text-sm text-[#7fa3c4]">Senha</Label>
+                <Label htmlFor="password" className="text-sm text-[#78726a]">Senha</Label>
                 <div className="relative">
                   <Input
                     id="password"
@@ -139,7 +139,7 @@ export function LoginPage() {
                   <button
                     type="button"
                     onClick={() => setShowPassword((value) => !value)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-2 text-[#6f93b3] transition hover:bg-[#0d1830] hover:text-[#22d3ee]"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-2 text-[#8a847b] transition hover:bg-[#ffffff] hover:text-[#0f766e]"
                     title={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}

@@ -29,6 +29,7 @@ import {
   type PriorityLevel,
 } from '../../lib/priority';
 import { awardTaskCompletionPoints } from '../../lib/gamification';
+import { CustomTimesEditor } from '../CustomTimesEditor';
 
 type Task = {
   id: string;
@@ -51,7 +52,9 @@ type ChecklistItem = {
   id: string;
   text: string;
   completed: boolean;
-  check_mode?: 'simple' | 'shift' | 'weekly' | 'biweekly' | 'monthly' | 'interval' | null;
+  check_mode?: 'simple' | 'shift' | 'weekly' | 'biweekly' | 'monthly' | 'interval' | 'times' | null;
+  custom_times?: string[] | null;
+  time_completions?: Record<string, string> | null;
   requires_morning_check?: boolean | null;
   morning_cutoff?: string | null;
   morning_completed_at?: string | null;
@@ -68,12 +71,156 @@ type ChecklistItem = {
 
 const CHECK_MODE_GROUPS: Array<{ mode: NonNullable<ChecklistItem['check_mode']> | 'simple'; label: string }> = [
   { mode: 'interval', label: 'Contínuo' },
+  { mode: 'times', label: 'Horários' },
   { mode: 'simple', label: 'Diário' },
   { mode: 'shift', label: 'Manhã e Tarde' },
   { mode: 'weekly', label: 'Semanal' },
   { mode: 'biweekly', label: 'Quinzenal' },
   { mode: 'monthly', label: 'Mensal' },
 ];
+
+const BRAZIL_TZ = 'America/Sao_Paulo';
+
+// Transforma o texto cru do log ("marcou (horário 16:30)") numa frase clara +
+// a hora exata em que a pessoa marcou e, nos horários personalizados, quanto
+// tempo depois (ou antes) do horário previsto isso aconteceu.
+function describeLog(log: { action: string; created_at: string }) {
+  const unmarked = log.action.startsWith('desmarcou');
+  const verb = unmarked ? 'Desmarcou' : 'Marcou';
+  const detail = log.action.match(/\(([^)]+)\)/)?.[1] || '';
+  const created = new Date(log.created_at);
+
+  const time = created.toLocaleTimeString('pt-BR', {
+    timeZone: BRAZIL_TZ,
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hourCycle: 'h23',
+  });
+  const date = created.toLocaleDateString('pt-BR', {
+    timeZone: BRAZIL_TZ,
+    weekday: 'short',
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  });
+
+  let sentence = `${verb} o item`;
+  let lag: { text: string; late: boolean } | null = null;
+
+  const slot = detail.match(/^horário (\d{2}):(\d{2})$/);
+  if (slot) {
+    sentence = `${verb} o horário das ${slot[1]}:${slot[2]}`;
+    if (!unmarked) {
+      const nowHM = created
+        .toLocaleTimeString('pt-BR', { timeZone: BRAZIL_TZ, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+        .split(':')
+        .map(Number);
+      const diff = nowHM[0] * 60 + nowHM[1] - (Number(slot[1]) * 60 + Number(slot[2]));
+      if (diff > 5) lag = { text: `${diff} min depois do horário`, late: true };
+      else if (diff < 0) lag = { text: `${-diff} min antes do horário`, late: false };
+      else lag = { text: 'no horário', late: false };
+    }
+  } else if (detail === 'manhã' || detail === 'tarde') {
+    sentence = `${verb} o turno da ${detail}`;
+  } else if (detail === 'checagem contínua') {
+    sentence = 'Fez uma checagem contínua';
+  }
+
+  return { sentence, time, date, lag, unmarked };
+}
+
+type LogRow = { id: string; user_name: string; action: string; created_at: string };
+
+// Uma ação registrada: quem fez, o quê e a hora exata em que foi registrada.
+function LogEntry({ log }: { log: LogRow }) {
+  const info = describeLog(log);
+  return (
+    <div className="mb-2 border-b border-white/10 pb-2 last:border-b-0">
+      <div style={{ color: '#1f1d1a' }}>
+        <strong>{log.user_name}</strong>{' '}
+        <span style={{ color: info.unmarked ? '#c2415a' : '#1f1d1a' }}>{info.sentence}</span>
+      </div>
+
+      <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+        <span
+          className="rounded px-1.5 py-0.5 font-bold"
+          style={{
+            background: 'rgba(34,211,238,.14)',
+            color: '#67e8f9',
+            border: '1px solid rgba(34,211,238,.35)',
+          }}
+        >
+          registrado às {info.time}
+        </span>
+        <span style={{ color: '#78726a' }}>{info.date}</span>
+        {info.lag && (
+          <span className="font-bold" style={{ color: info.lag.late ? '#fbbf24' : '#6ee7b7' }}>
+            • {info.lag.text}
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// Resumo de um item "Horários fixos": uma linha por horário, na ordem do dia
+// (08:00, 10:30, 14:00...), mostrando quando foi marcado e com quanto atraso.
+function TimesLogSummary({ item, itemLogs }: { item: ChecklistItem; itemLogs: LogRow[] }) {
+  const slots = [...(item.custom_times || [])].sort();
+  const completions = item.time_completions || {};
+
+  return (
+    <div>
+      <p className="mb-1 text-[11px] font-bold uppercase tracking-wide" style={{ color: '#78726a' }}>
+        Situação de cada horário
+      </p>
+      {slots.map((slot) => {
+        const doneAt = completions[slot];
+        const lastMark = [...itemLogs]
+          .filter((log) => log.action === `marcou (horário ${slot})`)
+          .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())[0];
+        const source = lastMark || (doneAt ? { action: `marcou (horário ${slot})`, created_at: doneAt, id: '', user_name: '' } : null);
+        const info = doneAt && source ? describeLog(source) : null;
+
+        return (
+          <div
+            key={slot}
+            className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-white/10 py-1.5 last:border-b-0"
+          >
+            <span
+              className="min-w-[52px] rounded px-2 py-0.5 text-center font-black"
+              style={{ background: 'rgba(255,255,255,.07)', color: '#e0f2fe' }}
+            >
+              {slot}
+            </span>
+
+            {info ? (
+              <>
+                <span className="font-bold" style={{ color: '#6ee7b7' }}>
+                  ✓ marcado às {info.time}
+                </span>
+                {info.lag && (
+                  <span className="font-bold" style={{ color: info.lag.late ? '#fbbf24' : '#6ee7b7' }}>
+                    • {info.lag.text}
+                  </span>
+                )}
+                <span style={{ color: '#78726a' }}>
+                  {info.date}
+                  {lastMark?.user_name ? ` • ${lastMark.user_name}` : ''}
+                </span>
+              </>
+            ) : (
+              <span className="font-bold" style={{ color: '#fbbf24' }}>
+                ○ ainda não marcado
+              </span>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
 
 type TaskPhoto = {
   id: string;
@@ -120,6 +267,13 @@ export function TaskDetails() {
 
   useEffect(() => {
     loadTask();
+  }, []);
+
+  // Re-renderiza a cada 30s pra os horários personalizados "liberarem" sozinhos.
+  const [, setClockTick] = useState(0);
+  useEffect(() => {
+    const id = window.setInterval(() => setClockTick((n) => n + 1), 30_000);
+    return () => window.clearInterval(id);
   }, []);
 
   async function loadTask() {
@@ -352,6 +506,71 @@ export function TaskDetails() {
       setChecklist((currentItems) =>
         currentItems.map((current) => (current.id === itemId ? item : current))
       );
+      toast.error(error?.message || 'Erro ao atualizar checklist');
+    } finally {
+      setUpdatingChecklistId(null);
+    }
+  };
+
+  function nowHHMMBrazil() {
+    return new Date().toLocaleTimeString('pt-BR', {
+      timeZone: 'America/Sao_Paulo',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    });
+  }
+
+  const toggleChecklistTimeSlot = async (itemId: string, slot: string, currentlyDone: boolean) => {
+    if (!task || updatingChecklistId === itemId) return;
+
+    const item = checklist.find((current) => current.id === itemId);
+    if (!item) return;
+
+    const nextCompletions: Record<string, string> = { ...(item.time_completions || {}) };
+    if (currentlyDone) delete nextCompletions[slot];
+    else nextCompletions[slot] = new Date().toISOString();
+
+    const slots = item.custom_times || [];
+    const nextCompleted = slots.length > 0 && slots.every((s) => Boolean(nextCompletions[s]));
+
+    setUpdatingChecklistId(itemId);
+    setChecklist((currentItems) =>
+      currentItems.map((current) =>
+        current.id === itemId ? { ...current, time_completions: nextCompletions, completed: nextCompleted } : current
+      )
+    );
+
+    try {
+      const { data: authData } = await supabase.auth.getUser();
+      if (!authData?.user) throw new Error('Usuário não autenticado');
+
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('name')
+        .eq('id', authData.user.id)
+        .single();
+
+      const { error: updateError } = await supabase
+        .from('checklist_items')
+        .update({ time_completions: nextCompletions, completed: nextCompleted })
+        .eq('id', itemId);
+
+      if (updateError) throw updateError;
+
+      const { error: logError } = await supabase.from('checklist_item_logs').insert({
+        checklist_item_id: itemId,
+        task_id: task.id,
+        user_id: authData.user.id,
+        user_name: profile?.name || 'Usuário',
+        action: `${currentlyDone ? 'desmarcou' : 'marcou'} (horário ${slot})`,
+      });
+
+      if (logError) console.error(logError);
+
+      await loadTask();
+    } catch (error: any) {
+      setChecklist((currentItems) => currentItems.map((current) => (current.id === itemId ? item : current)));
       toast.error(error?.message || 'Erro ao atualizar checklist');
     } finally {
       setUpdatingChecklistId(null);
@@ -633,6 +852,29 @@ export function TaskDetails() {
     );
   }
 
+  // Copia o tipo de checagem e a configuração dele do item escolhido pra todos
+  // os outros (o texto de cada item é preservado). Só vale ao salvar.
+  function applyEditRuleToAll(sourceId: string) {
+    setEditChecklist((current) => {
+      const source = current.find((item) => item.id === sourceId);
+      if (!source) return current;
+      return current.map((item) => ({
+        ...item,
+        check_mode: source.check_mode,
+        requires_morning_check: source.requires_morning_check,
+        morning_cutoff: source.morning_cutoff,
+        requires_afternoon_check: source.requires_afternoon_check,
+        afternoon_cutoff: source.afternoon_cutoff,
+        monthly_day: source.monthly_day,
+        interval_hours: source.interval_hours,
+        interval_window_start: source.interval_window_start,
+        interval_window_end: source.interval_window_end,
+        custom_times: source.custom_times ? [...source.custom_times] : null,
+      }));
+    });
+    toast.success('Regra aplicada a todos os itens — clique em "Salvar alterações" pra confirmar.');
+  }
+
   function computePeriodKey(mode: 'weekly' | 'biweekly', date: Date) {
     if (mode === 'weekly') {
       const target = new Date(date.getTime());
@@ -719,8 +961,8 @@ export function TaskDetails() {
       return;
     }
 
-    if (!editTitle || !editDescription || !editDeadline) {
-      toast.error('Preencha título, descrição e horário limite');
+    if (!editTitle || !editDeadline) {
+      toast.error('Preencha título e horário limite');
       return;
     }
 
@@ -797,9 +1039,22 @@ export function TaskDetails() {
 
       const mode = item.check_mode || 'simple';
 
+      if (mode === 'times' && (item.custom_times || []).length === 0) {
+        toast.error('Adicione ao menos um horário nos itens do tipo "Horários fixos"');
+        return;
+      }
+
+      const timeSlots = mode === 'times' ? item.custom_times || [] : null;
+
       const itemUpdate: any = {
         text: item.text.trim(),
         check_mode: mode,
+        ...(timeSlots
+          ? {
+              custom_times: timeSlots,
+              completed: timeSlots.every((slot) => Boolean((item.time_completions || {})[slot])),
+            }
+          : {}),
         requires_morning_check: mode === 'shift' ? Boolean(item.requires_morning_check) : false,
         morning_cutoff: mode === 'shift' && item.requires_morning_check ? item.morning_cutoff : null,
         requires_afternoon_check: mode === 'shift' ? Boolean(item.requires_afternoon_check) : false,
@@ -1116,6 +1371,7 @@ export function TaskDetails() {
                             </SelectTrigger>
                             <SelectContent>
                               <SelectItem value="interval">Contínuo (a cada X horas)</SelectItem>
+                              <SelectItem value="times">Horários fixos (lembretes)</SelectItem>
                               <SelectItem value="simple">Diário (uma marcação)</SelectItem>
                               <SelectItem value="shift">Manhã e Tarde</SelectItem>
                               <SelectItem value="weekly">Semanal (segunda a sexta)</SelectItem>
@@ -1123,6 +1379,16 @@ export function TaskDetails() {
                               <SelectItem value="monthly">Mensal (um dia do mês)</SelectItem>
                             </SelectContent>
                           </Select>
+
+                          {editChecklist.length > 1 && (
+                            <button
+                              type="button"
+                              onClick={() => applyEditRuleToAll(item.id)}
+                              className="h-8 rounded-md border border-blue-400/40 bg-blue-500/10 px-3 text-xs font-bold text-blue-600 transition-colors hover:bg-blue-500/20 dark:text-blue-300"
+                            >
+                              Aplicar esta regra a todos os itens
+                            </button>
+                          )}
                         </div>
 
                         {mode === 'shift' && (
@@ -1183,6 +1449,15 @@ export function TaskDetails() {
                               className="h-7 w-16 rounded border px-2 text-xs bg-white border-gray-300 dark:bg-[#181818] dark:border-[#2A2A2A] text-gray-900 dark:text-white"
                             />
                             <span>de cada mês</span>
+                          </div>
+                        )}
+
+                        {mode === 'times' && (
+                          <div className="pl-1">
+                            <CustomTimesEditor
+                              times={item.custom_times || []}
+                              onChange={(next) => updateEditChecklistItem(item.id, { custom_times: next })}
+                            />
                           </div>
                         )}
 
@@ -1348,7 +1623,68 @@ export function TaskDetails() {
                   ${isUpdating ? 'opacity-80' : ''}
                 `}
               >
-                {item.check_mode === 'shift' ? (
+                {item.check_mode === 'times' ? (
+                  <div className="flex flex-1 flex-col gap-2">
+                    <span
+                      className={
+                        item.completed
+                          ? 'line-through text-gray-500 dark:text-[#707070]'
+                          : 'text-gray-900 dark:text-white'
+                      }
+                    >
+                      {item.text}
+                    </span>
+                    <div className="flex flex-wrap gap-2">
+                      {(item.custom_times || []).map((slot) => {
+                        const doneAt = (item.time_completions || {})[slot];
+                        const reached = nowHHMMBrazil() >= slot;
+                        const doneLabel = doneAt
+                          ? new Date(doneAt).toLocaleTimeString('pt-BR', {
+                              timeZone: 'America/Sao_Paulo',
+                              hour: '2-digit',
+                              minute: '2-digit',
+                              hourCycle: 'h23',
+                            })
+                          : '';
+                        const late = !doneAt && reached;
+                        return (
+                          <button
+                            key={slot}
+                            type="button"
+                            disabled={!canInteractWithTask || isUpdating || (!doneAt && !reached)}
+                            onClick={() => toggleChecklistTimeSlot(item.id, slot, Boolean(doneAt))}
+                            title={doneAt ? `Marcado às ${doneLabel} (clique pra desmarcar)` : reached ? 'Marcar este horário' : 'Ainda não chegou o horário'}
+                            className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold transition-all hover:brightness-125 disabled:cursor-not-allowed"
+                            style={
+                              doneAt
+                                ? {
+                                    color: '#6ee7b7',
+                                    borderColor: 'rgba(52,211,153,.6)',
+                                    background: 'rgba(16,185,129,.18)',
+                                  }
+                                : late
+                                  ? {
+                                      color: '#fde68a',
+                                      borderColor: '#f59e0b',
+                                      background: 'rgba(245,158,11,.24)',
+                                      boxShadow: '0 0 14px rgba(245,158,11,.35)',
+                                    }
+                                  : {
+                                      color: '#78726a',
+                                      borderColor: 'rgba(138,164,191,.35)',
+                                      background: 'transparent',
+                                      opacity: 0.8,
+                                    }
+                            }
+                          >
+                            {doneAt ? '✓' : late ? '●' : '○'} {slot}
+                            {doneAt && <span className="font-normal opacity-70">(feito {doneLabel})</span>}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ) : item.check_mode === 'shift' ? (
                   <div className="flex flex-1 flex-wrap items-center gap-x-4 gap-y-1">
                     <span
                       className={
@@ -1539,7 +1875,7 @@ export function TaskDetails() {
                   ml-8
                   mt-1
                   mb-3
-                  max-h-44
+                  max-h-72
                   overflow-y-auto
                   bg-white
                   dark:bg-[#181818]
@@ -1556,7 +1892,12 @@ export function TaskDetails() {
                   <div className="flex items-center justify-between mb-2">
 
                     <strong className="text-gray-900 dark:text-white">
-                      Histórico do checklist
+                      Histórico do checklist{' '}
+                      <span style={{ color: '#78726a', fontWeight: 400 }}>
+                        {item.check_mode === 'times'
+                          ? `(${itemLogs.length} ações • por horário)`
+                          : `(${itemLogs.length} • mais recente primeiro)`}
+                      </span>
                     </strong>
 
                     {pinnedLogItemId === item.id && (
@@ -1578,45 +1919,38 @@ export function TaskDetails() {
 
                   </div>
 
-                  {itemLogs.map((log) => (
-                    <p
-                      key={log.id}
-                      className="
-                        mb-2
-                        border-b
-                        border-gray-200
-                        dark:border-[#1F1F1F]
-                        last:border-b-0
-                        pb-2
-                        text-gray-700
-                        dark:text-[#A1A1A1]
-                      "
-                    >
-                      <strong className="text-gray-900 dark:text-white">
-                        {log.user_name}
-                      </strong>{' '}
-                      {log.action}
-
-                      <br />
-
-                      <span className="text-gray-500 dark:text-[#707070]">
-                        {new Date(
-                          log.created_at
-                        ).toLocaleString(
-                          'pt-BR',
-                          {
-                            timeZone:
-                              'America/Sao_Paulo',
-                            day: '2-digit',
-                            month: '2-digit',
-                            year: 'numeric',
-                            hour: '2-digit',
-                            minute: '2-digit',
-                          }
-                        )}
-                      </span>
-                    </p>
-                  ))}
+                  {item.check_mode === 'times' ? (
+                    <>
+                      <TimesLogSummary item={item} itemLogs={itemLogs} />
+                      <details className="mt-2">
+                        <summary
+                          className="cursor-pointer text-[11px]"
+                          style={{ color: '#78726a' }}
+                        >
+                          Ver todas as ações ({itemLogs.length}), da mais antiga pra mais recente
+                        </summary>
+                        <div className="mt-2">
+                          {[...itemLogs]
+                            .sort(
+                              (a, b) =>
+                                new Date(a.created_at).getTime() -
+                                new Date(b.created_at).getTime()
+                            )
+                            .map((log) => (
+                              <LogEntry key={log.id} log={log} />
+                            ))}
+                        </div>
+                      </details>
+                    </>
+                  ) : (
+                    [...itemLogs]
+                      .sort(
+                        (a, b) =>
+                          new Date(b.created_at).getTime() -
+                          new Date(a.created_at).getTime()
+                      )
+                      .map((log) => <LogEntry key={log.id} log={log} />)
+                  )}
                 </div>
               )}
             </div>

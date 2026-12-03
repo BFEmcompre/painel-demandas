@@ -1,0 +1,596 @@
+/* ==================================================================
+   FLOW — "Clean" skin
+   Visual novo: fundo off-white quente, superfícies brancas, tinta
+   quase-preta, uma única cor de marca (verde-azulado) e sombras suaves.
+   Importado por último (ver index.css) — sobrepõe theme.css.
+   Os tokens (--flow-*) ficam em theme.css (:root).
+   ================================================================== */
+
+html { background: var(--flow-surface-2) !important; }
+body {
+  background: #f7f6f3 !important;
+  color: var(--flow-ink) !important;
+  font-family: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif !important;
+  font-feature-settings: "cv11", "ss01";
+}
+::selection { background: rgba(15, 118, 110, .18) !important; color: var(--flow-ink) !important; }
+
+/* ---------- Scrollbars ---------- */
+* { scrollbar-color: #d6d2ca transparent; scrollbar-width: thin; }
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb { background: #d6d2ca; border-radius: 999px; border: 3px solid #f7f6f3; }
+*::-webkit-scrollbar-thumb:hover { background: #b9b4aa; }
+.flow-scrollbar { scrollbar-color: #d6d2ca transparent; }
+.flow-scrollbar::-webkit-scrollbar-thumb { background: #d6d2ca; }
+
+/* ---------- Shell ---------- */
+.flow-shell,
+.flow-login-shell {
+  background:
+    radial-gradient(900px 420px at 8% -8%, rgba(15, 118, 110, .055), transparent 70%),
+    radial-gradient(760px 360px at 100% 0%, rgba(224, 164, 58, .05), transparent 70%),
+    #f7f6f3 !important;
+}
+.flow-shell::before, .flow-login-shell::before { display: none !important; }
+.flow-space-grid, .flow-ambient { display: none !important; }
+
+.flow-footer {
+  border-top: 1px solid var(--flow-line) !important;
+  background: transparent !important;
+  color: var(--flow-ink-3) !important;
+  font-size: 11px;
+  letter-spacing: .02em;
+}
+
+.flow-route-transition { display: none !important; }
+.flow-page-enter { animation: flowCleanIn 320ms cubic-bezier(.22, 1, .36, 1) both; }
+@keyframes flowCleanIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* ---------- Topbar ---------- */
+.flow-topbar {
+  height: 64px !important;
+  border-bottom: 1px solid var(--flow-line) !important;
+  background: rgba(255, 255, 255, .86) !important;
+  color: var(--flow-ink) !important;
+  box-shadow: none !important;
+  backdrop-filter: blur(14px) saturate(160%) !important;
+  padding: 0 20px !important;
+}
+.flow-topbar::after { display: none !important; }
+
+.flow-top-menu-trigger {
+  min-height: 42px !important;
+  gap: 10px !important;
+  border: 1px solid var(--flow-line) !important;
+  border-radius: 12px !important;
+  background: #fff !important;
+  padding: 5px 12px 5px 6px !important;
+  color: var(--flow-ink) !important;
+  box-shadow: var(--flow-shadow-sm) !important;
+  transform: none !important;
+}
+.flow-top-menu-trigger:hover {
+  border-color: var(--flow-line-strong) !important;
+  background: var(--flow-surface-2) !important;
+  transform: none !important;
+}
+.flow-top-menu-logo-wrap {
+  width: 30px !important; height: 30px !important; border-radius: 9px !important;
+  background: var(--flow-brand-soft) !important; box-shadow: none !important;
+}
+.flow-top-menu-logo { width: 20px !important; height: 20px !important; }
+.flow-top-menu-copy strong { font-size: 12px !important; font-weight: 700 !important; letter-spacing: .1em !important; color: var(--flow-ink) !important; }
+.flow-top-menu-copy small { font-size: 10px !important; color: var(--flow-ink-3) !important; }
+
+.flow-icon-button {
+  width: 40px !important; height: 40px !important;
+  border: 1px solid var(--flow-line) !important;
+  border-radius: 12px !important;
+  background: #fff !important;
+  color: var(--flow-ink-2) !important;
+  box-shadow: var(--flow-shadow-sm) !important;
+  transform: none !important;
+}
+.flow-icon-button:hover {
+  border-color: var(--flow-line-strong) !important;
+  background: var(--flow-surface-2) !important;
+  color: var(--flow-ink) !important;
+  transform: none !important;
+}
+.flow-live-dot { background: #2f9e6f !important; box-shadow: 0 0 0 3px rgba(47, 158, 111, .18) !important; width: 7px !important; height: 7px !important; }
+.flow-role-pill {
+  border: 1px solid transparent !important;
+  border-radius: 999px !important;
+  background: var(--flow-brand-soft) !important;
+  color: var(--flow-brand-strong) !important;
+  box-shadow: none !important;
+  padding: 6px 12px !important;
+}
+.flow-header-avatar {
+  display: inline-flex; width: 40px; height: 40px; align-items: center; justify-content: center;
+  overflow: hidden; border-radius: 999px !important;
+  border: 2px solid #fff !important;
+  background: linear-gradient(145deg, #d6ece7, #f5e7c8) !important;
+  color: var(--flow-brand-strong) !important;
+  font-size: 12px; font-weight: 800; letter-spacing: .02em;
+  box-shadow: 0 0 0 1px var(--flow-line), var(--flow-shadow-sm) !important;
+}
+.flow-header-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.flow-notification-count {
+  border: 2px solid #fff !important; background: var(--flow-rose) !important; color: #fff !important;
+}
+
+/* ---------- Notificações (painel do sino) ---------- */
+.flow-notification-panel {
+  border: 1px solid var(--flow-line) !important;
+  border-radius: 18px !important;
+  background: #fff !important;
+  color: var(--flow-ink) !important;
+  box-shadow: var(--flow-shadow-lg) !important;
+}
+.flow-notification-head { border-bottom: 1px solid var(--flow-line) !important; }
+.flow-notification-head strong { color: var(--flow-ink) !important; }
+.flow-notification-head span { color: var(--flow-ink-3) !important; }
+.flow-notification-head button { color: var(--flow-brand) !important; }
+.flow-notification-item { border-bottom: 1px solid var(--flow-line) !important; }
+.flow-notification-item strong { color: var(--flow-ink) !important; }
+.flow-notification-item p { color: var(--flow-ink-2) !important; }
+.flow-notification-item small { color: var(--flow-ink-3) !important; }
+.flow-notification-item.is-unread { background: var(--flow-brand-soft) !important; }
+.flow-notification-item.is-unread .flow-notification-dot { background: var(--flow-brand) !important; box-shadow: none !important; }
+.flow-notification-empty { color: var(--flow-ink-3) !important; }
+
+/* ---------- Tipografia / kicker ---------- */
+.flow-kicker {
+  color: var(--flow-brand) !important;
+  font-size: 11px !important; font-weight: 700 !important; letter-spacing: .12em !important; text-transform: uppercase;
+}
+.flow-page-stage h1, .flow-page-stage h2, .flow-page-stage h3, .flow-page-stage h4,
+.flow-dialog h2, .flow-dialog label { color: var(--flow-ink) !important; letter-spacing: -.02em; }
+.flow-page-stage { color: var(--flow-ink) !important; }
+.flow-page-stage .text-slate-500, .flow-page-stage .text-slate-600,
+.flow-page-stage .text-gray-500, .flow-page-stage .text-gray-600 { color: var(--flow-ink-2) !important; }
+
+/* ---------- Superfícies / cards ---------- */
+.flow-page-stage [data-slot="card"],
+.flow-ocean-card, .flow-admin-catalog-section, .flow-orders-section, .flow-leaderboard-panel,
+.flow-system-message, .flow-reward-card, .flow-reward-admin-card, .flow-redemption-card,
+.flow-task-row, .flow-history-table, .flow-setting-switch, .flow-profile-photo-row,
+.flow-transfer-selected, .flow-transfer-log, .flow-cart-panel, .flow-order-row {
+  border: 1px solid var(--flow-line) !important;
+  border-radius: 18px !important;
+  background: #fff !important;
+  color: var(--flow-ink) !important;
+  box-shadow: var(--flow-shadow-sm) !important;
+}
+.flow-page-stage [data-slot="card"] { transition: box-shadow 180ms ease, border-color 180ms ease, transform 180ms ease; }
+.flow-page-stage [data-slot="card"]:hover,
+.flow-task-row:hover, .flow-reward-card:hover {
+  border-color: var(--flow-line-strong) !important;
+  box-shadow: var(--flow-shadow-md) !important;
+  transform: none !important;
+}
+
+/* Utilitários claros do Tailwind nos componentes antigos → ficam assentados */
+.flow-shell .bg-white { background-color: #fff; }
+.flow-shell .border-gray-200, .flow-shell .border-slate-200 { border-color: var(--flow-line) !important; }
+.flow-shell .bg-gray-50, .flow-shell .bg-slate-50 { background-color: var(--flow-surface-2); }
+.flow-shell .bg-gray-100, .flow-shell .bg-slate-100 { background-color: #f1efea; }
+.flow-shell .text-gray-900, .flow-shell .text-slate-900 { color: var(--flow-ink); }
+.flow-shell .text-gray-500, .flow-shell .text-gray-600, .flow-shell .text-slate-500, .flow-shell .text-slate-600 { color: var(--flow-ink-2); }
+.flow-shell .text-gray-400, .flow-shell .text-slate-400 { color: var(--flow-ink-3); }
+.flow-shell .hover\:bg-gray-100:hover, .flow-shell .hover\:bg-gray-50:hover { background-color: #f1efea !important; }
+
+/* ---------- Botões ---------- */
+.flow-primary-button, .flow-secondary-button, .flow-upload-button {
+  min-height: 40px !important;
+  border-radius: 11px !important;
+  font-weight: 600 !important;
+  font-size: 14px;
+  letter-spacing: -.005em;
+  transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease, transform 140ms ease !important;
+}
+.flow-primary-button, .flow-cart-button, .flow-cart-checkout, .flow-admin-new-product, .flow-product-add:not(:disabled) {
+  border: 1px solid var(--flow-brand) !important;
+  background: var(--flow-brand) !important;
+  color: #fff !important;
+  box-shadow: 0 1px 2px rgba(15, 118, 110, .25), inset 0 1px 0 rgba(255, 255, 255, .14) !important;
+}
+.flow-primary-button:hover, .flow-cart-button:hover, .flow-cart-checkout:hover, .flow-admin-new-product:hover, .flow-product-add:hover:not(:disabled) {
+  background: var(--flow-brand-strong) !important;
+  border-color: var(--flow-brand-strong) !important;
+  transform: none !important; filter: none !important;
+}
+.flow-primary-button:active { transform: translateY(1px) !important; }
+.flow-primary-button::before, .flow-primary-button::after { display: none !important; }
+.flow-secondary-button, .flow-upload-button, .flow-admin-edit-product {
+  border: 1px solid var(--flow-line-strong) !important;
+  background: #fff !important;
+  color: var(--flow-ink) !important;
+  box-shadow: var(--flow-shadow-sm) !important;
+}
+.flow-secondary-button:hover, .flow-upload-button:hover, .flow-admin-edit-product:hover {
+  background: var(--flow-surface-2) !important;
+  border-color: #c9c4ba !important;
+  color: var(--flow-ink) !important;
+}
+.flow-upload-button { padding: 0 14px; }
+
+/* Botões padrão (shadcn) usados pelas telas */
+[data-slot="button"][class*="bg-gray-900"], button[class*="bg-gray-900"] {
+  background: var(--flow-ink) !important; color: #fff !important; border-radius: 11px;
+}
+[data-slot="button"][class*="bg-gray-900"]:hover, button[class*="bg-gray-900"]:hover { background: #000 !important; }
+
+/* ---------- Formulários ---------- */
+.flow-page-stage input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+.flow-page-stage textarea, .flow-page-stage select,
+.flow-page-stage [data-slot="select-trigger"], .flow-input, .flow-market-search,
+.flow-dialog input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+.flow-dialog textarea, .flow-dialog [data-slot="select-trigger"],
+.flow-login-card input, .flow-emoji-trigger {
+  border: 1px solid var(--flow-line-strong) !important;
+  border-radius: 11px !important;
+  background: #fff !important;
+  color: var(--flow-ink) !important;
+  box-shadow: none !important;
+}
+.flow-input { min-height: 42px !important; }
+.flow-page-stage input:focus, .flow-page-stage textarea:focus, .flow-page-stage select:focus,
+.flow-input:focus, .flow-input:focus-visible,
+.flow-dialog input:focus, .flow-dialog textarea:focus, .flow-login-card input:focus,
+[data-slot="select-trigger"]:focus-visible {
+  outline: none !important;
+  border-color: var(--flow-brand) !important;
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, .14) !important;
+}
+.flow-page-stage input::placeholder, .flow-page-stage textarea::placeholder,
+.flow-input::placeholder, .flow-login-card input::placeholder { color: #aaa49a !important; }
+[data-slot="select-content"], [data-radix-popper-content-wrapper] [role="listbox"] {
+  border: 1px solid var(--flow-line) !important;
+  border-radius: 14px !important;
+  background: #fff !important;
+  color: var(--flow-ink) !important;
+  box-shadow: var(--flow-shadow-lg) !important;
+}
+[data-slot="select-item"] { color: var(--flow-ink) !important; border-radius: 9px; }
+[data-slot="select-item"]:focus, [data-slot="select-item"][data-highlighted] {
+  background: var(--flow-brand-soft) !important; color: var(--flow-brand-strong) !important;
+}
+.flow-page-stage select option, .flow-input option { background: #fff !important; color: var(--flow-ink) !important; }
+
+/* ---------- Diálogos ---------- */
+.flow-dialog, [data-slot="dialog-content"], .flow-emoji-popover {
+  border: 1px solid var(--flow-line) !important;
+  border-radius: 22px !important;
+  background: #fff !important;
+  color: var(--flow-ink) !important;
+  box-shadow: var(--flow-shadow-lg) !important;
+  backdrop-filter: none !important;
+}
+[data-slot="dialog-overlay"] { background: rgba(31, 29, 26, .38) !important; backdrop-filter: blur(3px); }
+.flow-dialog p, .flow-dialog .text-slate-500 { color: var(--flow-ink-2) !important; }
+.flow-dialog-sticky-footer { border-top: 1px solid var(--flow-line) !important; background: rgba(255, 255, 255, .96) !important; }
+.flow-custom-color { border: 1px solid var(--flow-line-strong) !important; background: #fff !important; border-radius: 11px !important; }
+.flow-custom-color span { color: var(--flow-ink-2) !important; }
+.flow-choice-panel { border: 1px solid var(--flow-line) !important; background: var(--flow-surface-2) !important; }
+.flow-choice-toggle { background: #f1efea !important; }
+.flow-choice-toggle button { color: var(--flow-ink-2) !important; }
+.flow-choice-toggle button.is-active { background: #fff !important; color: var(--flow-ink) !important; box-shadow: var(--flow-shadow-sm) !important; }
+.flow-emoji-library { background: var(--flow-surface-2) !important; border-color: var(--flow-line) !important; }
+.flow-emoji-chip { background: #fff !important; border-color: var(--flow-line) !important; }
+.flow-emoji-chip:hover, .flow-emoji-chip.is-selected { background: var(--flow-brand-soft) !important; border-color: var(--flow-brand) !important; transform: none; }
+
+/* ---------- Home: hero + stats ---------- */
+.flow-home-hero {
+  position: relative; min-height: 0 !important;
+  border: 1px solid var(--flow-line) !important;
+  border-radius: 24px !important;
+  background:
+    radial-gradient(520px 260px at 92% 0%, rgba(15, 118, 110, .09), transparent 70%),
+    radial-gradient(420px 220px at 70% 120%, rgba(224, 164, 58, .10), transparent 70%),
+    #fff !important;
+  padding: 36px 40px !important;
+  box-shadow: var(--flow-shadow-sm) !important;
+}
+.flow-home-hero::before { display: none !important; }
+.flow-home-hero h1 { color: var(--flow-ink) !important; font-weight: 800 !important; letter-spacing: -.04em !important; }
+.flow-home-hero p:not(.flow-kicker) { color: var(--flow-ink-2) !important; }
+.flow-hero-core { display: flex !important; right: 48px !important; width: 132px !important; height: 132px !important; }
+.flow-hero-core::before {
+  inset: 0 !important; border-radius: 34px !important;
+  background: linear-gradient(145deg, #fff, #f3f1ec) !important;
+  border: 1px solid var(--flow-line) !important;
+  box-shadow: var(--flow-shadow-md) !important;
+  transform: rotate(-6deg);
+}
+.flow-hero-core-ring { display: none !important; }
+.flow-hero-core img { width: 64px !important; height: 64px !important; }
+@media (max-width: 900px) { .flow-hero-core { display: none !important; } .flow-home-hero { padding: 26px 22px !important; } }
+
+.flow-stat-card {
+  min-height: 108px !important;
+  border: 1px solid var(--flow-line) !important;
+  border-radius: 20px !important;
+  background: #fff !important;
+  padding: 20px 22px !important;
+  box-shadow: var(--flow-shadow-sm) !important;
+  transform: none !important;
+}
+.flow-stat-card::after { display: none !important; }
+.flow-stat-card:hover { transform: none !important; border-color: var(--flow-line-strong) !important; box-shadow: var(--flow-shadow-md) !important; }
+.flow-stat-card p:first-child { color: var(--flow-ink-3) !important; font-weight: 600 !important; letter-spacing: .08em !important; font-size: 11px !important; }
+.flow-stat-card p:nth-child(2) { color: var(--flow-ink) !important; font-weight: 800 !important; letter-spacing: -.04em !important; }
+.flow-stat-icon {
+  width: 44px !important; height: 44px !important; border-radius: 14px !important;
+  border: 0 !important; box-shadow: none !important;
+  background: var(--flow-brand-soft) !important; color: var(--flow-brand) !important;
+}
+.grid > .flow-stat-card:nth-child(1) .flow-stat-icon { background: var(--flow-amber-soft) !important; color: var(--flow-amber) !important; }
+.grid > .flow-stat-card:nth-child(2) .flow-stat-icon { background: var(--flow-green-soft) !important; color: var(--flow-green) !important; }
+.grid > .flow-stat-card:nth-child(3) .flow-stat-icon { background: var(--flow-rose-soft) !important; color: var(--flow-rose) !important; }
+.grid > .flow-stat-card:nth-child(4) .flow-stat-icon { background: var(--flow-brand-soft) !important; color: var(--flow-brand) !important; }
+
+.flow-system-message { padding: 18px 20px !important; }
+.flow-system-message svg { color: var(--flow-brand) !important; }
+
+/* MURAL / QUADRO DE AVISOS: mantém o visual original (feltro verde + moldura de madeira) definido em index.css. */
+
+/* ==================================================================
+   MENU RADIAL
+   ================================================================== */
+.flow-radial-overlay {
+  background: rgba(247, 246, 243, .78) !important;
+  backdrop-filter: blur(16px) saturate(140%) !important;
+}
+.flow-radial-wheel {
+  border: 1px solid var(--flow-line) !important;
+  background:
+    radial-gradient(circle at center, #fff 0 25%, transparent 25.4%),
+    radial-gradient(circle at center, #fcfbf9 0 70%, #f3f1ec 100%) !important;
+  box-shadow: var(--flow-shadow-lg), inset 0 0 0 22px rgba(255, 255, 255, .6) !important;
+}
+.flow-radial-wheel::before { border: 1px dashed rgba(31, 29, 26, .10) !important; box-shadow: none !important; }
+.flow-radial-wheel::after {
+  border: 1px solid var(--flow-line) !important;
+  background: #fff !important;
+  box-shadow: inset 0 2px 10px rgba(31, 29, 26, .05) !important;
+}
+.flow-radial-wheel-grid, .flow-radial-wheel-glow { display: none !important; }
+.flow-radial-item {
+  border: 1px solid var(--flow-line) !important;
+  border-radius: 18px !important;
+  background: #fff !important;
+  color: var(--flow-ink-2) !important;
+  box-shadow: var(--flow-shadow-sm) !important;
+  backdrop-filter: none !important;
+}
+.flow-radial-item:hover, .flow-radial-item:focus-visible {
+  border-color: var(--flow-brand) !important;
+  background: var(--flow-brand-soft) !important;
+  color: var(--flow-brand-strong) !important;
+  box-shadow: 0 10px 24px -10px rgba(15, 118, 110, .35) !important;
+  transform: translate(-50%, -50%) scale(1.06) !important;
+}
+.flow-radial-item.is-active {
+  border-color: var(--flow-brand) !important;
+  background: var(--flow-brand) !important;
+  color: #fff !important;
+  box-shadow: 0 12px 26px -10px rgba(15, 118, 110, .55) !important;
+  transform: translate(-50%, -50%) scale(1.04) !important;
+}
+.flow-radial-label { font-size: 10px !important; font-weight: 700 !important; letter-spacing: .02em !important; text-transform: none !important; }
+.flow-radial-number { color: rgba(31, 29, 26, .28) !important; font-weight: 700 !important; }
+.flow-radial-item.is-active .flow-radial-number, .flow-radial-item:hover .flow-radial-number { color: currentColor !important; opacity: .55; }
+.flow-radial-core { background: transparent !important; border: 0 !important; color: var(--flow-ink) !important; }
+.flow-radial-core-logo {
+  border: 1px solid var(--flow-line) !important; border-radius: 26px !important;
+  background: #fff !important; box-shadow: var(--flow-shadow-md) !important;
+}
+.flow-radial-core-orbit { display: none !important; }
+.flow-radial-core .flow-radial-kicker { color: var(--flow-brand) !important; }
+.flow-radial-core .flow-radial-current { color: var(--flow-ink) !important; }
+.flow-radial-help { color: var(--flow-ink-3) !important; }
+.flow-radial-help kbd { border: 1px solid var(--flow-line-strong) !important; background: #fff !important; color: var(--flow-ink-2) !important; border-radius: 6px !important; }
+.flow-radial-close {
+  border: 1px solid var(--flow-line) !important; background: #fff !important; color: var(--flow-ink-2) !important;
+  box-shadow: var(--flow-shadow-sm) !important;
+}
+.flow-radial-close:hover { border-color: var(--flow-line-strong) !important; color: var(--flow-ink) !important; }
+
+/* ==================================================================
+   LOGIN / CADASTRO
+   ================================================================== */
+.flow-login-card {
+  border: 1px solid var(--flow-line) !important;
+  border-radius: 28px !important;
+  background: #fff !important;
+  color: var(--flow-ink) !important;
+  box-shadow: var(--flow-shadow-lg) !important;
+  animation: flowCleanIn 520ms cubic-bezier(.22, 1, .36, 1) both !important;
+  backdrop-filter: none !important;
+}
+.flow-login-card-line { display: none !important; }
+.flow-login-orbit { display: none !important; }
+.flow-login-orb { width: 96px !important; height: 96px !important; }
+.flow-login-logo {
+  width: 84px !important; height: 84px !important; border-radius: 26px !important;
+  border: 1px solid var(--flow-line) !important; background: var(--flow-surface-2) !important;
+  box-shadow: var(--flow-shadow-md) !important; animation: none !important;
+}
+.flow-login-feature {
+  border: 1px solid var(--flow-line) !important; border-radius: 18px !important;
+  background: #fff !important; box-shadow: var(--flow-shadow-sm) !important; transform: none !important;
+}
+.flow-login-feature:hover { border-color: var(--flow-line-strong) !important; box-shadow: var(--flow-shadow-md) !important; transform: none !important; }
+.flow-login-create-account { color: var(--flow-ink-2) !important; }
+.flow-login-create-account:hover { background: #f1efea !important; color: var(--flow-ink) !important; }
+
+/* ---------- Tabela do histórico ---------- */
+.flow-history-head { background: var(--flow-surface-2) !important; }
+.flow-history-head th { color: var(--flow-ink-3) !important; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; }
+.flow-history-table tbody tr { background: transparent !important; }
+.flow-history-table tbody tr:hover { background: var(--flow-surface-2) !important; }
+.flow-history-table td { color: var(--flow-ink) !important; border-color: var(--flow-line) !important; }
+.flow-history-table td p.text-sm { color: var(--flow-ink-2) !important; }
+.flow-history-table td button { color: var(--flow-brand) !important; }
+
+/* ---------- Loader ---------- */
+.flow-loader { color: var(--flow-brand); }
+.flow-loader-core { background: var(--flow-brand) !important; box-shadow: none !important; }
+
+/* ---------- Loja de recompensas / pódio (rever cores azuis → marca) ---------- */
+.flow-wallet-pill { border-color: var(--flow-line) !important; background: #fff !important; color: var(--flow-brand) !important; box-shadow: var(--flow-shadow-sm) !important; }
+.flow-wallet-pill strong { color: var(--flow-ink) !important; }
+.flow-product-card { border: 1px solid var(--flow-line) !important; border-radius: 20px !important; background: #fff !important; box-shadow: var(--flow-shadow-sm) !important; }
+.flow-product-card:hover { border-color: var(--flow-line-strong) !important; box-shadow: var(--flow-shadow-md) !important; transform: none !important; }
+.flow-product-media { background: linear-gradient(145deg, #f3f1ec, #ebe8e1) !important; }
+.flow-product-placeholder, .flow-product-meta strong, .flow-cart-total strong, .flow-order-total strong { color: var(--flow-brand) !important; }
+.flow-product-content h3, .flow-cart-item-copy > strong, .flow-order-user strong, .flow-admin-product-name strong { color: var(--flow-ink) !important; }
+.flow-product-content p { color: var(--flow-ink-2) !important; }
+.flow-market-search { background: #fff !important; }
+.flow-market-search input { color: var(--flow-ink) !important; border: 0 !important; box-shadow: none !important; }
+.flow-market-empty, .flow-transfer-info, .flow-transfer-empty { background: var(--flow-surface-2) !important; color: var(--flow-ink-2) !important; border-color: var(--flow-line) !important; }
+.flow-cart-thumb, .flow-admin-product-thumb, .flow-order-user img, .flow-order-user > span { background: #f1efea !important; color: var(--flow-brand) !important; }
+.flow-cart-qty button { background: #f1efea !important; color: var(--flow-brand) !important; }
+.flow-order-items span { background: #f1efea !important; color: var(--flow-ink-2) !important; }
+.flow-order-actions .is-approve, .flow-order-actions .is-delivered { background: var(--flow-brand-soft) !important; color: var(--flow-brand-strong) !important; }
+.flow-admin-catalog-row:hover { background: var(--flow-surface-2) !important; }
+.flow-podium-shell, .flow-leaderboard-panel {
+  background: radial-gradient(520px 260px at 50% 0%, rgba(224, 164, 58, .12), transparent 70%), #fff !important;
+}
+.flow-podium-avatar { border-color: var(--flow-line-strong) !important; background: #f1efea !important; }
+.position-1 .flow-podium-avatar { border-color: #e0a43a !important; }
+.flow-podium-points { color: var(--flow-brand) !important; }
+.position-1 .flow-podium-points { color: #b7791f !important; }
+.flow-podium-number { background: var(--flow-brand) !important; color: #fff !important; }
+.position-1 .flow-podium-number { background: #e0a43a !important; }
+.flow-podium-base { border-color: var(--flow-line) !important; background: linear-gradient(180deg, #f3f1ec, #ebe8e1) !important; color: var(--flow-ink-2) !important; }
+.flow-podium-base.base-1 { border-color: #ecd49a !important; background: linear-gradient(180deg, #fbf1dc, #f3e2b8) !important; color: #8a5a10 !important; }
+.flow-leaderboard-card { border-color: var(--flow-line) !important; background: #fff !important; }
+.flow-leaderboard-card.is-top { border-color: #ecd49a !important; background: linear-gradient(120deg, #fffaf0, #fff) !important; }
+.flow-leaderboard-place { background: var(--flow-brand-soft) !important; color: var(--flow-brand) !important; }
+.flow-leaderboard-avatar { border-color: var(--flow-line) !important; background: #f1efea !important; }
+.flow-transfer-selected-icon { background: var(--flow-brand) !important; color: #fff !important; }
+.flow-transfer-selected > span, .flow-transfer-log p span { color: var(--flow-brand) !important; }
+
+/* ---------- Seletores de cor do Tailwind em componentes de página ---------- */
+.flow-shell [class*="text-blue-"], .flow-shell [class*="text-sky-"] { color: var(--flow-brand); }
+.flow-shell [class*="text-cyan-"] { color: var(--flow-brand); }
+.flow-shell [class*="bg-blue-50"], .flow-shell [class*="bg-blue-100"] { background-color: var(--flow-brand-soft); }
+.flow-shell [class*="border-blue-"], .flow-shell [class*="border-sky-"] { border-color: #bfdcd7; }
+.flow-shell .bg-blue-500, .flow-shell .bg-blue-600 { background-color: var(--flow-brand); }
+
+/* ==================================================================
+   QUADRO DE TAREFAS (kanban) + alternador Lista/Quadro
+   ================================================================== */
+.flow-segmented {
+  display: inline-flex; gap: 2px; padding: 3px;
+  border-radius: 12px; background: #f1efea; border: 1px solid var(--flow-line);
+}
+.flow-segmented button {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 12px; border: 0; border-radius: 9px; background: transparent;
+  color: var(--flow-ink-2); font-size: 13px; font-weight: 600; cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+}
+.flow-segmented button:hover { color: var(--flow-ink); }
+.flow-segmented button.is-active { background: #fff; color: var(--flow-ink); box-shadow: var(--flow-shadow-sm); }
+
+.flow-kanban { display: grid; gap: 16px; align-items: start; }
+@media (max-width: 1024px) { .flow-kanban { grid-template-columns: 1fr !important; } }
+
+.flow-kanban-col {
+  --tone: var(--flow-ink-3); --tone-soft: #f1efea;
+  display: flex; flex-direction: column; min-width: 0;
+  border: 1px solid var(--flow-line); border-radius: 20px; background: var(--flow-surface-2);
+  padding: 12px;
+}
+.flow-kanban-col.is-overdue { --tone: var(--flow-rose); --tone-soft: var(--flow-rose-soft); }
+.flow-kanban-col.is-pending { --tone: var(--flow-amber); --tone-soft: var(--flow-amber-soft); }
+.flow-kanban-col.is-completed { --tone: var(--flow-green); --tone-soft: var(--flow-green-soft); }
+
+.flow-kanban-head { display: flex; align-items: center; gap: 10px; padding: 4px 4px 12px; }
+.flow-kanban-head-icon {
+  display: inline-flex; width: 32px; height: 32px; flex: 0 0 auto; align-items: center; justify-content: center;
+  border-radius: 10px; background: var(--tone-soft); color: var(--tone);
+}
+.flow-kanban-head h3 { margin: 0; font-size: 14px; font-weight: 700; letter-spacing: -.01em; color: var(--flow-ink); line-height: 1.2; }
+.flow-kanban-head p { margin: 1px 0 0; font-size: 11.5px; color: var(--flow-ink-3) !important; line-height: 1.2; }
+.flow-kanban-count {
+  margin-left: auto; min-width: 26px; padding: 2px 9px; border-radius: 999px; text-align: center;
+  background: var(--tone-soft); color: var(--tone); font-size: 12px; font-weight: 800;
+}
+
+.flow-kanban-list { display: flex; flex-direction: column; gap: 10px; max-height: 62vh; overflow-y: auto; padding: 2px; }
+
+.flow-kanban-card {
+  position: relative; display: flex; flex-direction: column; gap: 6px;
+  padding: 13px 14px 12px 16px; cursor: pointer; overflow: hidden;
+  border: 1px solid var(--flow-line); border-radius: 14px; background: #fff;
+  box-shadow: var(--flow-shadow-sm);
+  transition: box-shadow 160ms ease, transform 160ms ease, border-color 160ms ease;
+}
+.flow-kanban-card::before {
+  content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px; border-radius: 0 3px 3px 0;
+  background: var(--flow-line-strong);
+}
+.flow-kanban-card.priority-1::before { background: #dc4a5a; }
+.flow-kanban-card.priority-2::before { background: #e8873a; }
+.flow-kanban-card.priority-3::before, .flow-kanban-card.priority-4::before { background: #e0a43a; }
+.flow-kanban-card.priority-5::before { background: #46a874; }
+.flow-kanban-card:hover { box-shadow: var(--flow-shadow-md); transform: translateY(-1px); border-color: var(--flow-line-strong); }
+.flow-kanban-card:focus-visible { outline: 2px solid var(--flow-brand); outline-offset: 2px; }
+
+.flow-kanban-priority {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 11px; font-weight: 700; letter-spacing: .02em; color: var(--flow-ink-2);
+}
+.flow-kanban-priority i { width: 7px; height: 7px; border-radius: 999px; background: var(--flow-line-strong); }
+.flow-kanban-priority.priority-1 i { background: #dc4a5a; }
+.flow-kanban-priority.priority-2 i { background: #e8873a; }
+.flow-kanban-priority.priority-3 i, .flow-kanban-priority.priority-4 i { background: #e0a43a; }
+.flow-kanban-priority.priority-5 i { background: #46a874; }
+.flow-kanban-priority.priority-0 { color: var(--flow-ink-3); font-weight: 600; }
+
+.flow-kanban-card h4 { margin: 0; font-size: 14px; font-weight: 650; line-height: 1.3; letter-spacing: -.01em; color: var(--flow-ink); }
+.flow-kanban-card p {
+  margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--flow-ink-2) !important;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.flow-kanban-col.is-completed .flow-kanban-card h4 { color: var(--flow-ink-2); text-decoration: line-through; text-decoration-color: rgba(31,29,26,.25); }
+
+.flow-kanban-card footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; }
+.flow-kanban-person { display: inline-flex; align-items: center; gap: 7px; min-width: 0; }
+.flow-kanban-person b {
+  display: inline-flex; width: 22px; height: 22px; align-items: center; justify-content: center; flex: 0 0 auto;
+  border-radius: 999px; background: linear-gradient(145deg, #d6ece7, #f5e7c8); color: var(--flow-brand-strong);
+  font-size: 9.5px; font-weight: 800;
+}
+.flow-kanban-person em { font-style: normal; font-size: 12px; font-weight: 500; color: var(--flow-ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.flow-kanban-time {
+  display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 999px;
+  background: #f1efea; color: var(--flow-ink-2); font-size: 11.5px; font-weight: 600; font-variant-numeric: tabular-nums;
+}
+.flow-kanban-col.is-overdue .flow-kanban-time { background: var(--flow-rose-soft); color: var(--flow-rose); }
+
+.flow-kanban-empty {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 26px 12px;
+  border: 1.5px dashed var(--flow-line-strong); border-radius: 14px; color: var(--flow-ink-3);
+  font-size: 12.5px; text-align: center;
+}
+
+/* Botões de destaque antigos (verde-menta/ciano com texto preto) → cor da marca */
+.flow-shell button[class*="bg-emerald-400"], .flow-shell button[class*="bg-emerald-300"],
+.flow-shell button[class*="bg-cyan-400"], .flow-shell button[class*="bg-cyan-300"],
+.flow-shell label[class*="bg-emerald-400"], .flow-shell a[class*="bg-emerald-400"] {
+  background: var(--flow-brand) !important; color: #fff !important; border-color: var(--flow-brand) !important;
+}
+.flow-shell button[class*="bg-emerald-400"]:hover:not(:disabled), .flow-shell button[class*="bg-emerald-300"]:hover:not(:disabled),
+.flow-shell button[class*="bg-cyan-400"]:hover:not(:disabled) { background: var(--flow-brand-strong) !important; }
+.flow-shell button[class*="bg-emerald-400"] *, .flow-shell button[class*="bg-cyan-400"] * { color: inherit; }
+.flow-shell button:disabled[class*="bg-emerald-400"] { opacity: .5; }
+
+/* Páginas antigas que embrulham tudo num bloco branco de tela cheia: deixa o fundo da página aparecer */
+.flow-page-stage > div.bg-white { background-color: transparent !important; }
